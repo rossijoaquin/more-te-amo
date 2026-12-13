@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#17131d">
+<title>Un camino hasta vos ♡</title>
+<style>
+:root{--bg:#17131d;--panel:#241c29;--pink:#f3a9c1;--pale:#ffe1eb;--muted:#d1c2cc;--line:#76536a}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;color:#fff7fa;background:radial-gradient(circle at 12% 8%,#513044 0,transparent 34%),radial-gradient(circle at 90% 90%,#30304a 0,transparent 34%),var(--bg);font-family:Georgia,serif;display:grid;place-items:center;padding:22px;overflow-x:hidden}
+body:before,body:after{content:"♡";position:fixed;color:#f3a9c1;opacity:.13;font-size:150px;pointer-events:none;animation:float 8s ease-in-out infinite}
+body:before{top:5%;left:4%}body:after{right:4%;bottom:2%;animation-delay:-4s}
+@keyframes float{50%{transform:translateY(-18px) rotate(10deg)}}
+main{width:min(100%,680px);position:relative;z-index:1}
+.card{background:linear-gradient(145deg,rgba(44,32,48,.97),rgba(29,26,39,.97));border:1px solid #79546a;border-radius:26px;padding:clamp(22px,5vw,42px);box-shadow:0 24px 80px #0008;text-align:center;animation:appear .55s ease}
+@keyframes appear{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.kicker{font:11px/1.4 Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--pink)}
+h1{font-size:clamp(2.2rem,8vw,3.8rem);font-weight:normal;line-height:1.05;margin:16px 0}
+p{font:16px/1.75 Arial,sans-serif;color:var(--muted);margin:12px auto;max-width:520px}
+.heart{font-size:48px;color:var(--pink);display:inline-block;animation:beat 1.8s infinite}
+@keyframes beat{0%,100%{transform:scale(1)}12%{transform:scale(1.13)}24%{transform:scale(1)}}
+.actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:26px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 22px;border-radius:999px;border:1px solid transparent;background:var(--pink);color:#281a25;text-decoration:none;font:bold 13px Arial,sans-serif;cursor:pointer;transition:.2s}
+.btn:hover{background:var(--pale);transform:translateY(-2px)}
+.btn.alt{background:transparent;border-color:#a77a91;color:var(--pale)}
+.progress{display:flex;justify-content:center;gap:8px;margin:28px 0 0}
+.progress a{width:8px;height:8px;border-radius:50%;background:#62485a;display:block}
+.progress a.current{background:var(--pink);box-shadow:0 0 12px var(--pink)}
+.small{font:12px Arial,sans-serif;color:#a998a4;margin-top:22px}
+.maze-wrap{margin:24px auto 8px;max-width:440px;padding:14px;border:1px solid #775469;border-radius:18px;background:#1b1722}
+.maze{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;max-width:330px;margin:auto}
+.cell{aspect-ratio:1;border-radius:5px;background:#493347;display:grid;place-items:center;font:12px Arial,sans-serif;color:#ffdce8}
+.wall{background:#100e16;border:1px solid #352638}
+.path{background:#7c526b}
+.goal{background:#f3a9c1;color:#281a25;font-size:17px}
+.maze-note{font:12px Arial,sans-serif;color:#cbb7c4;margin:12px 0 0}
+.choices{display:grid;gap:10px;max-width:390px;margin:22px auto 0}
+.choice{padding:13px;border:1px solid #79546a;border-radius:13px;color:#ffe3ec;background:#302432;font:14px Arial,sans-serif;cursor:pointer}
+.choice:hover{background:#503449}
+.envelope-area{margin:28px auto 8px;max-width:300px}
+.envelope{position:relative;height:170px;width:100%;border-radius:8px;background:#c77e9d;cursor:pointer;border:0;box-shadow:0 12px 28px #0005;overflow:hidden}
+.envelope:before{content:"";position:absolute;inset:0;background:#e7a8bd;clip-path:polygon(0 0,50% 58%,100% 0);z-index:3;transition:transform .7s}
+.envelope:after{content:"";position:absolute;inset:0;background:#b96e8d;clip-path:polygon(0 100%,0 0,50% 58%,100% 0,100% 100%);z-index:2}
+.letter{position:absolute;left:10%;right:10%;bottom:8px;height:125px;background:#fff4f5;color:#573849;border-radius:5px;padding:18px 10px;font:14px Georgia,serif;z-index:1;transition:transform .8s}
+.envelope.open:before{transform:translateY(-110%)}
+.envelope.open .letter{transform:translateY(-65px)}
+.letter-hint{font:12px Arial,sans-serif;color:#cbb7c4;margin-top:12px}
+.final-text{display:none;text-align:left;background:#fff3f5;color:#543747;border-radius:16px;padding:22px;margin-top:22px;font:15px/1.8 Georgia,serif}
+.final-text.show{display:block;animation:appear .6s ease}
+section.page{display:none}
+section.page:target{display:block}
+section.page#inicio{display:block}
+body:has(section.page:target:not(#inicio)) section.page#inicio{display:none}
+@media(max-width:420px){body{padding:12px}.card{padding:24px 17px}.maze{gap:3px}}
+</style>
+</head>
+<body>
+<main>
+  <!-- INICIO -->
+  <section class="page" id="inicio">
+    <div class="card">
+      <div class="kicker">para vos moree </div>
+      <div class="heart">♡</div>
+      <h1>Un camino<br>hasta vos</h1>
+      <p>Hay algo que quiero decirte. En vez de mandarte un mensaje larguísimo y que me ignores, preparé este pequeño recorrido. No hay apuro: hacelo a tu ritmo.</p>
+      <div class="actions"><a class="btn" href="#paso1">Empezar el recorrido →</a></div>
+      <nav class="progress"><a class="current" href="#inicio"></a><a href="#paso1"></a><a href="#paso2"></a><a href="#paso3"></a><a href="#paso4"></a><a href="#final"></a></nav>
+      <div class="small">Un recorrido hecho con cariño · por mi joaquin no chat gpt, o sea me ayudo pero ni hizo todo</div>
+    </div>
+  </section>
+
+  <!-- PASO 1 -->
+  <section class="page" id="paso1">
+    <div class="card">
+      <div class="kicker">01 · el primer camino</div>
+      <h1>Todo empieza<br>por un recuerdo</h1>
+      <p>¿Te acordás de <strong>te acordas cuando nos vimos por primera vez</strong>? tenia una re verguenza ese dia JASJASJa</p>
+      <div class="maze-wrap">
+        <div class="maze" aria-label="Laberinto decorativo">
+          <span class="cell path">IN</span><span class="cell path">♡</span><span class="cell wall"></span><span class="cell path"></span><span class="cell path"></span><span class="cell wall"></span><span class="cell path"></span>
+          <span class="cell wall"></span><span class="cell path"></span><span class="cell wall"></span><span class="cell path"></span><span class="cell wall"></span><span class="cell wall"></span><span class="cell path"></span>
+          <span class="cell path"></span><span class="cell path"></span><span class="cell path"></span><span class="cell path"></span><span class="cell wall"></span><span class="cell path"></span><span class="cell path"></span>
+          <span class="cell path"></span><span class="cell wall"></span><span class="cell wall"></span><span class="cell wall"></span><span class="cell path"></span><span class="cell path"></span><span class="cell wall"></span>
+          <span class="cell path"></span><span class="cell path"></span><span class="cell path"></span><span class="cell wall"></span><span class="cell path"></span><span class="cell wall"></span><span class="cell path"></span>
+          <span class="cell wall"></span><span class="cell wall"></span><span class="cell path"></span><span class="cell path"></span><span class="cell path"></span><span class="cell path"></span><span class="cell path goal">♡</span>
+        </div>
+        <div class="maze-note">A veceste hago enojar pero no es mi intencion, pero cada recuerdo deja algo lindo, ono¿?.</div>
+      </div>
+      <div class="actions"><a class="btn" href="#paso2">Seguir el camino →</a></div>
+      <nav class="progress"><a href="#inicio"></a><a class="current" href="#paso1"></a><a href="#paso2"></a><a href="#paso3"></a><a href="#paso4"></a><a href="#final"></a></nav>
+    </div>
+  </section>
+
+  <!-- PASO 2 -->
+  <section class="page" id="paso2">
+    <div class="card">
+      <div class="kicker">02 · algo que valoro</div>
+      <div class="heart">✧</div>
+      <h1>Hay cosas tuyas<br>que aprecio mucho</h1>
+      <p>Me encanta o <strong>valoro tu forma de ser conmigo y que sigas conmigo a pesar de las dificultades</strong>. Quería que este recorrido también tuviera un espacio para recordártelo.</p>
+      <p>Elegí una puerta para continuar:</p>
+      <div class="choices">
+        <a class="choice" href="#paso3">La puerta de mi corazon →</a>
+        <a class="choice" href="#paso3">la puerta de mi amor por vos →</a>
+      </div>
+      <nav class="progress"><a href="#inicio"></a><a href="#paso1"></a><a class="current" href="#paso2"></a><a href="#paso3"></a><a href="#paso4"></a><a href="#final"></a></nav>
+    </div>
+  </section>
+
+  <!-- PASO 3 -->
+  <section class="page" id="paso3">
+    <div class="card">
+      <div class="kicker">03 · hablarndo con sinceridad</div>
+      <h1>No quiero esquivar<br>lo importante</h1>
+      <p>que sos <strong>pero mis chistes a veces no sirven y te quiero pedir una disculpa</strong>. No quiero poner excusas ni pasar de largo lo que hice. pero ojala me perdones.</p>
+      <p>Me hago cargo de lo que me corresponde. No espero que estas palabras borren lo que pasó.</p>
+      <div class="actions"><a class="btn" href="#paso4">Continuar →</a></div>
+      <nav class="progress"><a href="#inicio"></a><a href="#paso1"></a><a href="#paso2"></a><a class="current" href="#paso3"></a><a href="#paso4"></a><a href="#final"></a></nav>
+    </div>
+  </section>
+
+  <!-- PASO 4 -->
+  <section class="page" id="paso4">
+    <div class="card">
+      <div class="kicker">04 · lo que viene</div>
+      <div class="heart">♡</div>
+      <h1>Las palabras<br>son un comienzo</h1>
+      <p>No alcanza con pedir perdón también quiero escucharte, respetar lo que sentís y demostrar con hechos que puedo hacerlo mejor.</p>
+      <p>No quiero apurarte ni pedirte que estés bien enseguida. Tu tiempo también importa.</p>
+      <div class="actions"><a class="btn" href="#final">Abrir el último mensaje →</a></div>
+      <nav class="progress"><a href="#inicio"></a><a href="#paso1"></a><a href="#paso2"></a><a href="#paso3"></a><a class="current" href="#paso4"></a><a href="#final"></a></nav>
+    </div>
+  </section>
+
+  <!-- FINAL -->
+  <section class="page" id="final">
+    <div class="card">
+      <div class="kicker">llegaste al final</div>
+      <h1>Una última cosa…</h1>
+      <p>Hay una carta para vos. Tocá el sobre para abrirla.</p>
+      <div class="envelope-area">
+        <button class="envelope" id="sobre" aria-label="Abrir la carta" onclick="abrirCarta()">
+          <span class="letter">Para vos morena araceli rodrigues♡<br><br>Con cariño,<br>yo joaquin gabriel rossi</span>
+        </button>
+        <div class="letter-hint">Tocá el sobre xd ♡</div>
+      </div>
+      <div class="final-text" id="carta">
+        <strong>te amo mucho perdon por todo sos todo para mi no quiero que te enojes y espero que me perdondes, sos una re linda chica y persona amo como me tratas y espero que no afecte esto en nuestra relaci0on, gracias por tener los huevos de seguir hablandome y por aguantarme</strong>
+        <br><br>
+        Perdón por lo que pasó. Me importás mucho y quería decírtelo de una manera especial.
+        <br><br>
+        <strong>¿Me perdonás?</strong>
+        [Joaquin] ♡
+      </div>
+      <nav class="progress"><a href="#inicio"></a><a href="#paso1"></a><a href="#paso2"></a><a href="#paso3"></a><a href="#paso4"></a><a class="current" href="#final"></a></nav>
+      <div class="small">Gracias por tomarte el tiempo de llegar hasta acá.</div>
+    </div>
+  </section>
+</main>
+<script>
+function abrirCarta(){
+  document.getElementById('sobre').classList.add('open');
+  document.getElementById('carta').classList.add('show');
+  document.querySelector('.letter-hint').textContent='♡';
+}
+</script>
+</body>
+</html>
